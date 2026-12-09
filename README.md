@@ -14,15 +14,7 @@ A Next.js app that lets users create a public profile page at `/[username]` with
 
 ### 2. Configure environment variables
 
-Edit `.env.local` and fill in your Firebase config:
 
-```
-NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSy...
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
-NEXT_PUBLIC_FIREBASE_PROJECT_ID=your-project
-NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your-project.firebasestorage.app
-NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=123456789
-NEXT_PUBLIC_FIREBASE_APP_ID=1:123456789:web:abc123
 ```
 
 ### 3. Apply Firestore security rules
