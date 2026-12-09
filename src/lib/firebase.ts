@@ -1,9 +1,16 @@
-import { initializeApp, getApps } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
+import { getAuth, type Auth } from 'firebase/auth';
+import { getFirestore, type Firestore } from 'firebase/firestore';
 
 function isConfigValid(config: Record<string, string | undefined>): boolean {
-  return !!(config.apiKey && config.authDomain && config.projectId && config.storageBucket && config.messagingSenderId && config.appId);
+  return !!(
+    config.apiKey &&
+    config.authDomain &&
+    config.projectId &&
+    config.storageBucket &&
+    config.messagingSenderId &&
+    config.appId
+  );
 }
 
 const firebaseConfig = {
@@ -15,14 +22,12 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-let app;
-if (isConfigValid(firebaseConfig)) {
-  app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-} else {
-  // eslint-disable-next-line no-console
-  console.warn('Firebase config not set. Using placeholder app for development.');
-}
+const app: FirebaseApp | null = isConfigValid(firebaseConfig)
+  ? getApps().length === 0
+    ? initializeApp(firebaseConfig)
+    : getApps()[0]
+  : null;
 
-export const auth = app ? getAuth(app) : null;
-export const db = app ? getFirestore(app) : null;
-export const firebaseApp = app;
+export const auth: Auth | null = app ? getAuth(app) : null;
+export const db: Firestore | null = app ? getFirestore(app) : null;
+export const firebaseReady = !!app;

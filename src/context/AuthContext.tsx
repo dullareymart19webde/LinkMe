@@ -1,8 +1,8 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { User, onAuthStateChanged, signOut } from 'firebase/auth';
-import { auth, firebaseApp } from '@/lib/firebase';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
+import { auth, firebaseReady } from '@/lib/firebase';
 
 interface AuthContextType {
   user: User | null;
@@ -11,17 +11,22 @@ interface AuthContextType {
   firebaseReady: boolean;
 }
 
-const AuthContext = createContext<AuthContextType>({ user: null, loading: true, logout: async () => {}, firebaseReady: false });
+const AuthContext = createContext<AuthContextType>({
+  user: null,
+  loading: true,
+  logout: async () => {},
+  firebaseReady: false,
+});
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(firebaseReady);
 
   useEffect(() => {
-    if (!auth) {
-      setLoading(false);
-      return;
-    }
+    if (!auth) return;
+    // onAuthStateChanged fires once with the restored session, which is what
+    // clears `loading`. With no auth there is nothing to wait for, so the
+    // initial state already covers it and the effect only subscribes.
     const unsub = onAuthStateChanged(auth, (u) => {
       setUser(u);
       setLoading(false);
@@ -30,7 +35,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, logout: () => auth ? signOut(auth) : Promise.resolve(), firebaseReady: !!auth }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        logout: () => (auth ? signOut(auth) : Promise.resolve()),
+        firebaseReady,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

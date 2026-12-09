@@ -60,21 +60,35 @@ social-profile/
 │   │   ├── layout.tsx          # Root layout with AuthProvider
 │   │   ├── page.tsx            # Landing + auth (signup/login)
 │   │   ├── dashboard/page.tsx  # Protected edit dashboard
-│   │   ├── profile/[username]/ # Public profile page
+│   │   ├── profile/[username]/ # Public profile (server-rendered, real 404s)
 │   │   ├── not-found.tsx       # 404 page
-│   │   ├── globals.css         # Tailwind v4 + custom component styles
-│   │   └── middleware.ts       # Protects /dashboard routes
+│   │   ├── globals.css         # Tailwind v4 + LinkMe design tokens
+│   │   └── proxy.ts            # Route guard for /dashboard
+│   ├── components/
+│   │   └── SocialIcon.tsx      # Brand icons + LinkMe mark
 │   ├── context/
 │   │   └── AuthContext.tsx     # Firebase auth state provider
 │   └── lib/
 │       ├── firebase.ts         # Firebase init
 │       ├── auth.ts             # Auth + Firestore operations
+│       ├── types.ts            # Shared profile/social types
 │       └── utils.ts            # Validation helpers
 ├── .env.local                  # Firebase env vars (create from template)
 ├── firestore-rules.txt         # Firestore security rules
-├── vercel.json                 # SPA rewrite config
-└── next.config.ts              # Next.js config
+├── next.config.ts              # Next.js config (registers the Tailwind loader)
+└── vercel.json                 # Vercel deployment config
 ```
+
+## Notes
+
+- **Tailwind** runs as a Turbopack CSS loader registered in `next.config.ts`. Without
+  that rule `@import "tailwindcss"` emits no utilities and every layout class is dead.
+- **Usernames are reserved atomically** in a Firestore transaction at signup, so a
+  taken handle is rejected instead of silently overwriting the username→uid mapping.
+- **`/dashboard`** is guarded client-side by `AuthContext`; Firebase persists its
+  session in the browser, so there is no server-readable cookie to check in `proxy.ts`.
+- **`vercel.json`** intentionally contains no catch-all rewrite — one would send every
+  route to `/` and break public profiles on Vercel.
 
 ## Environment variables (Vercel)
 
