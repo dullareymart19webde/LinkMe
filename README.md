@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LinkMe — Social Links & QR Code Profile
 
-## Getting Started
+A Next.js app that lets users create a public profile page at `/[username]` with social media links and a downloadable QR code. Built with Firebase Auth + Firestore, designed for Vercel deployment.
 
-First, run the development server:
+## Quick start
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+### 1. Set up Firebase
+
+1. Go to [console.firebase.google.com](https://console.firebase.google.com)
+2. Create a new project (skip Google Analytics)
+3. **Authentication** → Sign-in method → Enable **Email/Password**
+4. **Firestore Database** → Create database (start in test mode, then apply rules below)
+5. Project settings → Register a web app → Copy the `firebaseConfig` values
+
+### 2. Configure environment variables
+
+Edit `.env.local` and fill in your Firebase config:
+
+```
+NEXT_PUBLIC_FIREBASE_API_KEY=AIzaSy...
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=your-project
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your-project.firebasestorage.app
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=123456789
+NEXT_PUBLIC_FIREBASE_APP_ID=1:123456789:web:abc123
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 3. Apply Firestore security rules
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Paste the contents of `firestore-rules.txt` into **Firestore Database → Rules** in the Firebase console.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4. Run locally
 
-## Learn More
+```bash
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open `http://localhost:3000` — if Firebase isn't configured yet, you'll see a setup screen with a link to the Firebase console.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 5. Deploy to Vercel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+# Install Vercel CLI
+npm i -g vercel
 
-## Deploy on Vercel
+# Deploy
+vercel --prod
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Or connect the repo at [vercel.com](https://vercel.com) and add the `NEXT_PUBLIC_FIREBASE_*` environment variables in the Vercel dashboard.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## What you get
+
+- **Sign up** with username + Gmail + strong password (real-time username availability, password strength indicator)
+- **Dashboard** — edit display name, bio, click social icons to add links (Facebook, Instagram, TikTok, X, YouTube, LinkedIn, GitHub, Telegram, WhatsApp, Website)
+- **QR code** — generated client-side for your profile URL, downloadable as PNG, copy link button
+- **Public profile** at `/[username]` — shows name, bio, configured social icons, QR code, share link
+- **404** for unregistered usernames with "Claim this username" CTA
+- **Password reset** via email
+
+## Project structure
+
+```
+social-profile/
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx          # Root layout with AuthProvider
+│   │   ├── page.tsx            # Landing + auth (signup/login)
+│   │   ├── dashboard/page.tsx  # Protected edit dashboard
+│   │   ├── profile/[username]/ # Public profile page
+│   │   ├── not-found.tsx       # 404 page
+│   │   ├── globals.css         # Tailwind v4 + custom component styles
+│   │   └── middleware.ts       # Protects /dashboard routes
+│   ├── context/
+│   │   └── AuthContext.tsx     # Firebase auth state provider
+│   └── lib/
+│       ├── firebase.ts         # Firebase init
+│       ├── auth.ts             # Auth + Firestore operations
+│       └── utils.ts            # Validation helpers
+├── .env.local                  # Firebase env vars (create from template)
+├── firestore-rules.txt         # Firestore security rules
+├── vercel.json                 # SPA rewrite config
+└── next.config.ts              # Next.js config
+```
+
+## Environment variables (Vercel)
+
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase API key |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Auth domain (e.g. `project.firebaseapp.com`) |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Project ID |
+| `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | Storage bucket |
+| `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Messaging sender ID |
+| `NEXT_PUBLIC_FIREBASE_APP_ID` | App ID |
+
+All are prefixed with `NEXT_PUBLIC_` so they're available in the browser bundle.

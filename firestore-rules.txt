@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users collection - each user's profile
+    match /users/{userId} {
+      // Anyone can read (public profile)
+      allow read: if true;
+      // Only the owning user can write
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Usernames collection - maps username to UID for uniqueness
+    match /usernames/{username} {
+      // Anyone can read (for public lookups)
+      allow read: if true;
+      // Any authenticated user can create (enforces uniqueness via UID check)
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.keys().hasOnly(['uid']);
+      // Only the owning user can update/delete
+      allow update, delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+  }
+}
